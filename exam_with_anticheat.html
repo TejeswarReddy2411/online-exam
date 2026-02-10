@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HTML & CSS Online Examination</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background:#f4f6f8; }
+h2 { text-align:center; }
+.question { background:#fff; padding:15px; margin-bottom:12px; border-radius:6px; }
+button { padding:12px 20px; font-size:16px; background:#007bff; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+button:hover { background:#0056b3; }
+#timer { font-size:18px; color:red; text-align:right; }
+.hidden { display:none; }
+input[type=text] { padding:8px; width:100%; margin-bottom:10px; }
+.warning { color:red; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<h2>HTML & CSS – Online Examination</h2>
+
+<div id="studentDetails">
+  <h3>Student Details</h3>
+  <input type="text" id="studentName" placeholder="Enter Student Name">
+  <input type="text" id="rollNumber" placeholder="Enter Roll Number">
+  <button onclick="startExam()">Start Exam</button>
+</div>
+
+<div id="examSection" class="hidden">
+  <div id="timer">30:00</div>
+  <p class="warning">⚠ Do not refresh, go back, or switch tabs. Exam will auto-submit.</p>
+
+  <form id="examForm"></form>
+  <button onclick="submitExam()">Submit Exam</button>
+</div>
+
+<script>
+const questions = [
+ ["Which tag is used to define a hyperlink in HTML?", "b", ["<link>", "<a>", "<href>", "<url>"]],
+ ["Which CSS property controls the text size?", "b", ["text-style", "font-size", "text-size", "font-style"]],
+ ["CSS Box Model consists of?", "a", ["Margin, Border, Padding, Content", "Padding, Content", "Border, Content", "Margin, Shadow"]],
+ ["Which HTML5 element is used for navigation?", "b", ["<menu>", "<nav>", "<header>", "<section>"]],
+ ["Highest specificity selector?", "c", ["Element", "Class", "ID", "Universal"]],
+ ["Flex container property?", "c", ["display:block", "position:flex", "display:flex", "flex:container"]],
+ ["Viewport width unit?", "c", ["px", "em", "vw", "%"]],
+ ["Grid column property?", "b", ["grid-rows", "grid-template-columns", "grid-columns", "grid-layout"]],
+ ["Position relative to viewport?", "c", ["relative", "absolute", "fixed", "static"]],
+ ["Media queries are used for?", "b", ["Animation", "Responsive design", "Text styling", "Positioning"]],
+ ["Video tag?", "c", ["<media>", "<movie>", "<video>", "<embed>"]],
+ ["Default position value?", "c", ["relative", "absolute", "static", "fixed"]],
+ ["Align items vertically in flex?", "b", ["justify-content", "align-items", "flex-direction", "align-content"]],
+ ["box-sizing:border-box means?", "c", ["Padding excluded", "Border excluded", "Padding+border included", "Only content"]],
+ ["Hover pseudo-class?", "c", [":focus", ":active", ":hover", ":visited"]],
+ ["Flexible grid unit?", "b", ["px", "fr", "%", "em"]],
+ ["Independent content element?", "b", ["section", "article", "aside", "div"]],
+ ["Stacking order property?", "b", ["float", "z-index", "overflow", "display"]],
+ ["Default flex direction?", "b", ["column", "row", "column-reverse", "row-reverse"]],
+ ["Responsive design uses?", "b", ["Tables", "Media Queries", "Frames", "Scripts"]],
+ ["Semantic tag?", "c", ["div", "span", "header", "b"]],
+ ["Overflow control property?", "b", ["display", "overflow", "visibility", "position"]],
+ ["justify-content works on?", "b", ["Cross axis", "Main axis", "Z axis", "None"]],
+ ["Universal selector?", "a", ["*", "#", ".", "$"]],
+ ["Grid vertical align?", "b", ["justify-items", "align-items", "grid-align", "place-content"]],
+ ["Image alt attribute?", "c", ["title", "src", "alt", "href"]],
+ ["Unit relative to parent font?", "b", ["px", "em", "vw", "rem"]],
+ ["Absolute position relative to?", "c", ["viewport", "parent", "nearest positioned ancestor", "body"]],
+ ["Hide overflow property?", "a", ["overflow:hidden", "display:none", "visibility:hidden", "opacity:0"]],
+ ["Overlapping grid items use?", "b", ["grid-gap", "z-index", "grid-area", "grid-template"]]
+];
+
+const form = document.getElementById("examForm");
+questions.forEach((q, i) => {
+  const div = document.createElement("div");
+  div.className = "question";
+  div.innerHTML = `<b>${i+1}. ${q[0]}</b><br>` +
+    q[2].map((opt, idx) =>
+      `<input type='radio' name='q${i}' value='${String.fromCharCode(97+idx)}'> ${opt}<br>`
+    ).join("");
+  form.appendChild(div);
+});
+
+let time = 1800;
+let timer;
+
+function startExam() {
+  const name = studentName.value.trim();
+  const roll = rollNumber.value.trim();
+  if (!name || !roll) { alert("Enter Name & Roll Number"); return; }
+
+  studentDetails.classList.add("hidden");
+  examSection.classList.remove("hidden");
+
+  timer = setInterval(() => {
+    document.getElementById("timer").innerText =
+      Math.floor(time/60) + ":" + (time%60).toString().padStart(2,"0");
+    time--;
+    if (time < 0) submitExam();
+  }, 1000);
+}
+
+function submitExam() {
+  clearInterval(timer);
+  let score = 0;
+  questions.forEach((q,i)=>{
+    const ans = document.querySelector(`input[name='q${i}']:checked`);
+    if(ans && ans.value===q[1]) score++;
+  });
+  alert(`Exam Submitted!\nScore: ${score}/30`);
+  window.onbeforeunload = null;
+}
+
+window.onbeforeunload = function () {
+  return "Refreshing or leaving will submit the exam!";
+};
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    alert("Tab switch detected! Exam will be submitted.");
+    submitExam();
+  }
+});
+</script>
+
+</body>
+</html>
